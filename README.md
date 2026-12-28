@@ -43,7 +43,6 @@ To stop, run `docker compose down` in the same terminal. Your data is kept. To e
 |---|---|
 | `Cannot connect to the Docker daemon`, or an error that mentions `docker_engine` or `dockerDesktopLinuxEngine` | Docker Desktop is not running. Open it, wait for **Engine running**, and try again. |
 | `git` is not recognized | Close the terminal and open a new one after installing Git. |
-| `Repository not found` | Sign in with a GitHub account that has access to the repository. |
 | `no configuration file provided` | The terminal is in the wrong folder. Run `cd ecommerce-backend` and try again. |
 | `port is already allocated`, or `bind` | Another program uses the port. Copy `.env.example`, name the copy `.env`, change `SERVER_PORT` to 8081 or `DB_PORT` to 5434, and start again. |
 
