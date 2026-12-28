@@ -161,7 +161,7 @@ class ProductServiceTest {
 
     @Test
     void associatesProductWithSeveralCategories() {
-        Product product = existing(product("Laptop", "10.00", 5));
+        Product product = existingForCategoryChange(product("Laptop", "10.00", 5));
         Category computers = existing(category("Computers", null));
         Category work = existing(category("Work", null));
 
@@ -173,7 +173,7 @@ class ProductServiceTest {
 
     @Test
     void refusesDuplicateAssociation() {
-        Product product = existing(product("Laptop", "10.00", 5));
+        Product product = existingForCategoryChange(product("Laptop", "10.00", 5));
         Category category = existing(category("Computers", null));
         product.addCategory(category);
 
@@ -201,7 +201,7 @@ class ProductServiceTest {
 
     @Test
     void removesProductFromOneCategoryOnly() {
-        Product product = existing(product("Laptop", "10.00", 5));
+        Product product = existingForCategoryChange(product("Laptop", "10.00", 5));
         Category computers = existing(category("Computers", null));
         Category work = category("Work", null);
         product.addCategory(computers);
@@ -214,7 +214,7 @@ class ProductServiceTest {
 
     @Test
     void failsToRemoveProductFromCategoryItDoesNotBelongTo() {
-        Product product = existing(product("Laptop", "10.00", 5));
+        Product product = existingForCategoryChange(product("Laptop", "10.00", 5));
         Category category = existing(category("Computers", null));
 
         assertThatThrownBy(() -> productService.removeFromCategory(category.getId(), product.getId()))
@@ -234,6 +234,11 @@ class ProductServiceTest {
 
     private Product existing(Product product) {
         when(productRepository.findById(product.getId())).thenReturn(Optional.of(product));
+        return product;
+    }
+
+    private Product existingForCategoryChange(Product product) {
+        when(productRepository.findByIdForCategoryChange(product.getId())).thenReturn(Optional.of(product));
         return product;
     }
 

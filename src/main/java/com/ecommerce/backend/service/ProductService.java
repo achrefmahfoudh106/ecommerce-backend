@@ -73,7 +73,7 @@ public class ProductService {
     @Transactional
     public void addToCategory(UUID categoryId, UUID productId) {
         Category category = findCategory(categoryId);
-        Product product = findProduct(productId);
+        Product product = findProductForCategoryChange(productId);
         if (!product.addCategory(category)) {
             throw new ConflictException(ErrorCode.DUPLICATE_ASSOCIATION,
                     "Product %s already belongs to category %s".formatted(productId, categoryId));
@@ -83,7 +83,7 @@ public class ProductService {
     @Transactional
     public void removeFromCategory(UUID categoryId, UUID productId) {
         Category category = findCategory(categoryId);
-        Product product = findProduct(productId);
+        Product product = findProductForCategoryChange(productId);
         if (!product.removeCategory(category)) {
             throw new ResourceNotFoundException(
                     "Product %s does not belong to category %s".formatted(productId, categoryId));
@@ -92,6 +92,11 @@ public class ProductService {
 
     private Product findProduct(UUID id) {
         return productRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Product", id));
+    }
+
+    private Product findProductForCategoryChange(UUID id) {
+        return productRepository.findByIdForCategoryChange(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Product", id));
     }
 

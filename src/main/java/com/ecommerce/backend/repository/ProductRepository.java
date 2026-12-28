@@ -4,6 +4,7 @@ import com.ecommerce.backend.entity.Product;
 import jakarta.persistence.LockModeType;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -16,6 +17,14 @@ public interface ProductRepository extends JpaRepository<Product, UUID> {
     Page<Product> findByCategoriesId(UUID categoryId, Pageable pageable);
 
     boolean existsByCategoriesId(UUID categoryId);
+
+    /**
+     * Serializes the category changes of a product. Hibernate removes the last known category with
+     * "DELETE ... WHERE product_id = ?", which would also remove one added in the meantime.
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT p FROM Product p WHERE p.id = :id")
+    Optional<Product> findByIdForCategoryChange(UUID id);
 
     /**
      * A shared lock is enough because carts read the stock without changing it: price, stock and

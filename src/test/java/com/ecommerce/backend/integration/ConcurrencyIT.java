@@ -7,6 +7,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.ecommerce.backend.dto.CartItemRequest;
 import com.ecommerce.backend.dto.CartItemResponse;
 import com.ecommerce.backend.dto.CategoryRequest;
+import com.ecommerce.backend.dto.CategorySummary;
 import com.ecommerce.backend.dto.ProductRequest;
 import com.ecommerce.backend.exception.ConflictException;
 import com.ecommerce.backend.exception.ResourceNotFoundException;
@@ -153,6 +154,22 @@ class ConcurrencyIT {
         CartItemResponse item = cartService.get(cartId).items().getFirst();
         assertThat(item.quantity()).isEqualTo(5);
         assertThat(item.unitPrice()).isEqualByComparingTo("12.00");
+    }
+
+    @Test
+    void removingLastKnownCategoryKeepsAssociationAddedMeanwhile() throws Exception {
+        UUID oldCategory = createCategory("Old");
+        UUID newCategory = createCategory("New");
+        UUID productId = createProduct(1);
+        productService.addToCategory(oldCategory, productId);
+
+        Future<?> removal = runBlockedBy(
+                () -> productService.addToCategory(newCategory, productId),
+                () -> productService.removeFromCategory(oldCategory, productId));
+        await(removal);
+
+        assertThat(productService.get(productId).categories())
+                .extracting(CategorySummary::name).containsExactly("New");
     }
 
     @Test
