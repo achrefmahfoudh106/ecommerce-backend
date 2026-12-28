@@ -1,0 +1,31 @@
+spring:
+  application:
+    name: ecommerce-backend
+  config:
+    import: "optional:file:.env[.properties]"
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:ecommerce}
+    username: ${DB_USERNAME:ecommerce}
+    password: ${DB_PASSWORD}
+    hikari:
+      # A blocked request fails with a 409 instead of holding its connection indefinitely.
+      connection-init-sql: SET lock_timeout = '5s'
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_batch_fetch_size: 100
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+      fail-on-trailing-tokens: true
+      accept-float-as-int: false
+
+springdoc:
+  default-produces-media-type: application/json
+
+server:
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
