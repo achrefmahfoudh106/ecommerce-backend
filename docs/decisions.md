@@ -104,3 +104,34 @@ indexed.
 total.
 
 **Limits.** These are single measurements on one machine. Pages far into a large list get slower.
+
+## 9. Three layers, without ports and adapters
+
+**Problem.** The rules must be testable and must not depend on HTTP, without more structure than three resources need.
+
+**Choice.** Controllers call services, services call Spring Data repositories. No class in `service`, `entity`,
+`mapper` or `repository` imports Spring MVC or a servlet type. Entities protect the rules they can check alone (price, stock,
+snapshot). Services protect the rules that need a query or a lock.
+
+**Alternatives.** A hexagonal structure would add a port and an adapter for each repository, and a second model mapped to the
+JPA entities. It pays off when the domain has several entry points or may change its storage. Here the most
+delicate rules depend on row locks and recursive queries, so a persistence-neutral port would hide what matters.
+
+**Limits.** Entities are JPA classes, so replacing JPA would touch them. If checkout, payment or stock reservation were
+added, separating those modules would come before separating layers.
+
+## 10. Association changes lock the product, product edits do not
+
+**Problem.** When a product leaves its last known category, Hibernate runs `DELETE ... WHERE product_id = ?`. If another
+request added a category just before, that association disappeared although both requests had succeeded. In a test
+with 2,000 pairs of simultaneous requests, 300 associations were lost.
+
+**Choice.** Adding or removing a category first locks the product row, then reads its categories. The same test then lost
+none.
+
+**Alternatives.** Mapping the association as its own entity gives one `DELETE` per row, at the cost of another entity and
+repository for a link without attributes.
+
+**Limits.** `PUT /api/products/{id}` still replaces the whole product. If two merchants load the same product and save in
+turn, the second save overwrites the first. An `ETag` checked with `If-Match` would detect it. It was left out because the
+requirements define no conflict behavior between merchants.

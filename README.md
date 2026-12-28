@@ -147,8 +147,8 @@ products   1 ── * cart_items       a product in a cart cannot be deleted
 
 Flyway creates the schema from `src/main/resources/db/migration` and Hibernate only validates it.
 
-[docs/decisions.md](docs/decisions.md) explains the main choices, the alternatives and their limits: price snapshots,
-locking, cycle prevention, deletions, bulk requests, tests and indexes.
+[docs/decisions.md](docs/decisions.md) explains the main choices, the alternatives and their limits: architecture, price
+snapshots, locking, cycle prevention, deletions, bulk requests, tests and indexes.
 
 Three behaviors to know when calling the API:
 
