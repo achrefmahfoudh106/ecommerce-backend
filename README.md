@@ -4,21 +4,30 @@ The server side of an online shop. It stores categories, products and shopping c
 cannot hold more than the stock". You try it from a web page called Swagger, where every action has a form and a button.
 No programming knowledge is needed.
 
-## 1. Install Docker Desktop
+## 1. Install Git and Docker Desktop
 
-It is the only thing to install. PostgreSQL and Java run inside Docker.
+Nothing else is needed. PostgreSQL and Java run inside Docker.
 
-1. Download [Docker Desktop](https://www.docker.com/products/docker-desktop/), install it, and restart the computer if asked.
-2. Open Docker Desktop and wait until it shows **Engine running**. Keep it open.
+1. Download [Git](https://git-scm.com/downloads) and install it with the default options.
+2. Download [Docker Desktop](https://www.docker.com/products/docker-desktop/), install it, and restart the computer if asked.
+3. Open Docker Desktop and wait until it shows **Engine running**. Keep it open.
 
 ## 2. Start the project
 
-1. On the [GitHub page](https://github.com/achrefmahfoudh106/ecommerce-backend), click the green **Code** button, then
-   **Download ZIP**. Extract the ZIP.
-2. Open the extracted folder, the one that contains the file `docker-compose.yml`.
-3. Open a terminal in that folder. On Windows, click the address bar of the folder window, type `cmd` and press Enter. On
-   macOS, right-click the folder and choose **New Terminal at Folder**.
-4. Paste this line and press Enter:
+1. Open a terminal. On Windows, press the Windows key, type `cmd` and press Enter. On macOS, open the **Terminal** app.
+2. Copy the project to your computer:
+
+   ```bash
+   git clone https://github.com/achrefmahfoudh106/ecommerce-backend.git
+   ```
+
+3. Go into its folder:
+
+   ```bash
+   cd ecommerce-backend
+   ```
+
+4. Start it:
 
    ```bash
    docker compose up --build --detach --wait
@@ -33,7 +42,9 @@ To stop, run `docker compose down` in the same terminal. Your data is kept. To e
 | Problem | Solution |
 |---|---|
 | `Cannot connect to the Docker daemon`, or an error that mentions `docker_engine` or `dockerDesktopLinuxEngine` | Docker Desktop is not running. Open it, wait for **Engine running**, and try again. |
-| `no configuration file provided` | The terminal is in the wrong folder. Go back to step 2. |
+| `git` is not recognized | Close the terminal and open a new one after installing Git. |
+| `Repository not found` | Sign in with a GitHub account that has access to the repository. |
+| `no configuration file provided` | The terminal is in the wrong folder. Run `cd ecommerce-backend` and try again. |
 | `port is already allocated`, or `bind` | Another program uses the port. Copy `.env.example`, name the copy `.env`, change `SERVER_PORT` to 8081 or `DB_PORT` to 5434, and start again. |
 
 ## 3. How to use the page
