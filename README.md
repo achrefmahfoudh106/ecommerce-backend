@@ -1,129 +1,124 @@
 # E-commerce backend
 
-A REST API to manage a product catalog and shopping carts. Categories nest without limit, products belong to several
-categories, and carts keep the price at which each product was added.
+The server side of an online shop. It stores categories, products and shopping carts, and enforces rules such as "a cart
+cannot hold more than the stock". You try it from a web page called Swagger, where every action has a form and a button.
+No programming knowledge is needed.
+
+## 1. Install Docker Desktop
+
+It is the only thing to install. PostgreSQL and Java run inside Docker.
+
+1. Download [Docker Desktop](https://www.docker.com/products/docker-desktop/), install it, and restart the computer if asked.
+2. Open Docker Desktop and wait until it shows **Engine running**. Keep it open.
+
+## 2. Start the project
+
+1. On the [GitHub page](https://github.com/achrefmahfoudh106/ecommerce-backend), click the green **Code** button, then
+   **Download ZIP**. Extract the ZIP.
+2. Open the extracted folder, the one that contains the file `docker-compose.yml`.
+3. Open a terminal in that folder. On Windows, click the address bar of the folder window, type `cmd` and press Enter. On
+   macOS, right-click the folder and choose **New Terminal at Folder**.
+4. Paste this line and press Enter:
+
+   ```bash
+   docker compose up --build --detach --wait
+   ```
+
+5. Wait until the terminal accepts typing again. The first time takes a few minutes. The last lines say `Healthy`.
+6. Open **http://localhost:8080** in your browser. The Swagger page appears.
+
+To stop, run `docker compose down` in the same terminal. Your data is kept. To erase it too, run
+`docker compose down --volumes`.
+
+| Problem | Solution |
+|---|---|
+| `Cannot connect to the Docker daemon`, or an error that mentions `docker_engine` or `dockerDesktopLinuxEngine` | Docker Desktop is not running. Open it, wait for **Engine running**, and try again. |
+| `no configuration file provided` | The terminal is in the wrong folder. Go back to step 2. |
+| `port is already allocated`, or `bind` | Another program uses the port. Copy `.env.example`, name the copy `.env`, change `SERVER_PORT` to 8081 or `DB_PORT` to 5434, and start again. |
+
+## 3. How to use the page
+
+Every colored line is an action. Click **POST /api/categories** to open it:
+
+![An action in Swagger, with the four places to look at](docs/images/swagger.png)
+
+1. **The box** contains what you send. To change it, click in it, press Ctrl+A (Cmd+A on a Mac), and paste.
+2. **Execute** sends it.
+3. **Code** is the answer. A number starting with 2 means it worked. 400, 404 and 409 mean the request was refused.
+4. **id** is the reference the shop gave to what you created. Copy it without the quotes. You will need it.
+
+Look at the answer under **Server response**. The examples further down the page never change.
+
+## 4. Try the four scenarios
+
+Do them in order. Open the action, fill it in, click **Execute**, and compare the result.
+
+Keep a notepad open for the ids. **A word in capitals, such as `LAPTOP`, means: put the id you saved under that name.** For
+example, `"parentId": "ELECTRONICS"` becomes `"parentId": "75ba8b45-d1c6-4116-bc1f-b31b5a7ff3a7"`.
+
+### Scenario 1: create a catalog
+
+| | Action | Fill in | Result |
+|---|---|---|---|
+| 1 | `POST /api/categories` | `{"name": "Electronics"}` | 201. Save the id as ELECTRONICS. |
+| 2 | `POST /api/categories` | `{"name": "Computers", "parentId": "ELECTRONICS"}` | 201. Save the id as COMPUTERS. |
+| 3 | `POST /api/categories` | `{"name": "Audio", "parentId": "ELECTRONICS"}` | 201. Save the id as AUDIO. |
+| 4 | `POST /api/products` | `{"name": "Laptop", "price": 999.90, "stockQuantity": 10}` | 201. Save the id as LAPTOP. |
+| 5 | `POST /api/products` | `{"name": "Headset", "price": 59.99, "stockQuantity": 25}` | 201. Save the id as HEADSET. |
+| 6 | `PUT /api/categories/{categoryId}/products/{productId}` | categoryId: `COMPUTERS`<br>productId: `LAPTOP` | 204. The laptop is in Computers. |
+| 7 | `PUT /api/categories/{categoryId}/products/{productId}` | categoryId: `AUDIO`<br>productId: `HEADSET` | 204. The headset is in Audio. |
+| 8 | `GET /api/categories/{id}/hierarchy` | id: `ELECTRONICS` | 200. `Audio` and `Computers` are inside `Electronics`. |
+| 9 | `GET /api/categories/{id}/products` | id: `COMPUTERS` | 200. The list contains `Laptop`. |
+
+### Scenario 2: break the rules
+
+| | Action | Fill in | Result |
+|---|---|---|---|
+| 1 | `PUT /api/categories/{id}` | id: `ELECTRONICS`<br>`{"name": "Electronics", "parentId": "COMPUTERS"}` | 409 `CATEGORY_CYCLE`. A category cannot go inside its own child. |
+| 2 | `POST /api/products` | `{"name": " ", "price": 10.999, "stockQuantity": -1}` | 400 `VALIDATION_FAILED`. The answer lists the three mistakes: `name`, `price` and `stockQuantity`. |
+| 3 | `DELETE /api/categories/{id}` | id: `ELECTRONICS` | 409 `CATEGORY_NOT_EMPTY`. It still has subcategories. |
+| 4 | `DELETE /api/categories/{id}` | id: `AUDIO` | 409 `CATEGORY_NOT_EMPTY`. It still has a product. |
+
+### Scenario 3: use a cart
+
+| | Action | Fill in | Result |
+|---|---|---|---|
+| 1 | `POST /api/carts` | Nothing | 201. Save the id as CART. |
+| 2 | `POST /api/carts/{cartId}/items/bulk` | cartId: `CART`<br>`{"items": [{"productId": "LAPTOP", "quantity": 1}, {"productId": "HEADSET", "quantity": 2}]}` | 200. The total is `1119.88`. |
+| 3 | `POST /api/carts/{cartId}/items` | cartId: `CART`<br>`{"productId": "LAPTOP", "quantity": 1}` | 200. There are 2 laptops and the total is `2119.78`. |
+| 4 | `PUT /api/carts/{cartId}/items/{productId}` | cartId: `CART`<br>productId: `HEADSET`<br>`{"quantity": 3}` | 200. The total is `2179.77`. |
+| 5 | `DELETE /api/carts/{cartId}/items/{productId}` | cartId: `CART`<br>productId: `HEADSET` | 204. The headsets are gone. |
+| 6 | `GET /api/carts/{cartId}` | cartId: `CART` | 200. Only the laptops remain and the total is `1999.8`. |
+
+### Scenario 4: price changes and stock limits
+
+| | Action | Fill in | Result |
+|---|---|---|---|
+| 1 | `PUT /api/products/{id}` | id: `LAPTOP`<br>`{"name": "Laptop", "price": 1200, "stockQuantity": 10}` | 200. The laptop now costs `1200`. |
+| 2 | `GET /api/carts/{cartId}` | cartId: `CART` | 200. The total is still `1999.8`: the cart keeps the price it had when the laptop was added. |
+| 3 | `POST /api/carts/{cartId}/items` | cartId: `CART`<br>`{"productId": "LAPTOP", "quantity": 9}` | 409 `INSUFFICIENT_STOCK`. 2 in the cart plus 9 makes 11, and only 10 exist. |
+| 4 | `POST /api/carts/{cartId}/items/bulk` | cartId: `CART`<br>`{"items": [{"productId": "HEADSET", "quantity": 1}, {"productId": "LAPTOP", "quantity": 9}]}` | 409 `INSUFFICIENT_STOCK`. One line is wrong, so nothing is added. |
+| 5 | `GET /api/carts/{cartId}` | cartId: `CART` | 200. No headset was added and the total is still `1999.8`. |
+| 6 | `DELETE /api/products/{id}` | id: `LAPTOP` | 409 `PRODUCT_IN_USE`. It is in a cart. |
+| 7 | `DELETE /api/carts/{cartId}` | cartId: `CART` | 204. The cart is deleted. |
+| 8 | `DELETE /api/products/{id}` | id: `LAPTOP` | 204. The laptop can be deleted now. |
+
+---
+
+# For developers
 
 Java 21, Spring Boot 3.5, Spring Data JPA, PostgreSQL 16, Flyway, springdoc-openapi, Maven. Tests use JUnit 5, Mockito,
 MockMvc and Testcontainers.
 
-## Start
-
-You need Git and Docker with Compose v2. Ports 8080 and 5433 must be free.
-
-```bash
-git clone https://github.com/achrefmahfoudh106/ecommerce-backend.git
-cd ecommerce-backend
-docker compose up --build --detach --wait
-```
-
-The command returns when the API is ready. The first build downloads dependencies and takes a few minutes.
-
-| | |
-|---|---|
-| Swagger UI | http://localhost:8080/swagger-ui.html |
-| OpenAPI document | http://localhost:8080/v3/api-docs |
-| API | http://localhost:8080/api |
-| PostgreSQL | `localhost:5433`, database, user and password `ecommerce` |
-
-Logs: `docker compose logs app`. Stop and erase the data: `docker compose down --volumes`.
-
-To change a port or the credentials, copy `.env.example` to `.env` and edit it before the first start.
-
-To run the application outside Docker, with JDK 21: `docker compose up --detach --wait postgres`, then
-`./mvnw spring-boot:run`.
-
-## Try it
-
-Run the four scenarios in order in one terminal (bash or zsh, Git Bash on Windows). First define two helpers:
-
-```bash
-call() { curl -s -w '\n[HTTP %{http_code}]\n' -X "$1" "http://localhost:8080/api$2" -H 'Content-Type: application/json' -d "$3"; }
-new_id() { grep -o '"id":"[^"]*"' | head -n 1 | cut -d '"' -f 4; }
-```
-
-### 1. Create a catalog
-
-```bash
-ELECTRONICS=$(call POST /categories '{"name": "Electronics"}' | new_id)
-COMPUTERS=$(call POST /categories "{\"name\": \"Computers\", \"parentId\": \"$ELECTRONICS\"}" | new_id)
-AUDIO=$(call POST /categories "{\"name\": \"Audio\", \"parentId\": \"$ELECTRONICS\"}" | new_id)
-LAPTOP=$(call POST /products '{"name": "Laptop", "price": 999.90, "stockQuantity": 10}' | new_id)
-HEADSET=$(call POST /products '{"name": "Headset", "price": 59.99, "stockQuantity": 25}' | new_id)
-call PUT /categories/$COMPUTERS/products/$LAPTOP
-call PUT /categories/$COMPUTERS/products/$HEADSET
-call PUT /categories/$AUDIO/products/$HEADSET
-call GET /categories/$ELECTRONICS/hierarchy
-call GET /categories/$COMPUTERS/products
-```
-
-The associations return 204. The hierarchy shows Audio and Computers under Electronics. Computers contains both products,
-and the headset lists its two categories.
-
-### 2. Break the rules
-
-```bash
-call PUT /categories/$ELECTRONICS "{\"name\": \"Electronics\", \"parentId\": \"$COMPUTERS\"}"
-call POST /products '{"name": " ", "price": 10.999, "stockQuantity": -1}'
-call DELETE /categories/$ELECTRONICS
-call DELETE /categories/$AUDIO
-```
-
-| Request | Response |
-|---|---|
-| Move Electronics under its own child | 409 `CATEGORY_CYCLE` |
-| Create an invalid product | 400 `VALIDATION_FAILED`, with one entry per invalid field |
-| Delete a category with subcategories | 409 `CATEGORY_NOT_EMPTY` |
-| Delete a category with products | 409 `CATEGORY_NOT_EMPTY` |
-
-All errors have the same shape:
-
-```json
-{
-  "timestamp": "2026-12-28T12:01:42.918966731Z",
-  "status": 409,
-  "code": "CATEGORY_NOT_EMPTY",
-  "message": "Category still has subcategories: 4556976b-6f9c-4225-bf01-9d4789404876",
-  "path": "/api/categories/4556976b-6f9c-4225-bf01-9d4789404876"
-}
-```
-
-### 3. Fill a cart
-
-```bash
-CART=$(call POST /carts | new_id)
-call POST /carts/$CART/items/bulk "{\"items\": [{\"productId\": \"$LAPTOP\", \"quantity\": 1}, {\"productId\": \"$HEADSET\", \"quantity\": 2}]}"
-call POST /carts/$CART/items "{\"productId\": \"$LAPTOP\", \"quantity\": 1}"
-call PUT /carts/$CART/items/$HEADSET '{"quantity": 3}'
-call DELETE /carts/$CART/items/$HEADSET
-call GET /carts/$CART
-```
-
-| Step | Cart | Total |
-|---|---|---|
-| Add several products | 1 laptop, 2 headsets | 1119.88 |
-| Add another laptop | 2 laptops, 2 headsets | 2119.78 |
-| Set the headsets to 3 | 2 laptops, 3 headsets | 2179.77 |
-| Remove the headsets | 2 laptops | 1999.80 |
-
-### 4. Check the edge cases
-
-```bash
-call PUT /products/$LAPTOP '{"name": "Laptop", "price": 1200.00, "stockQuantity": 10}'
-call GET /carts/$CART
-call POST /carts/$CART/items "{\"productId\": \"$LAPTOP\", \"quantity\": 9}"
-call POST /carts/$CART/items/bulk "{\"items\": [{\"productId\": \"$HEADSET\", \"quantity\": 1}, {\"productId\": \"$LAPTOP\", \"quantity\": 9}]}"
-call GET /carts/$CART
-call DELETE /products/$LAPTOP
-call DELETE /carts/$CART
-call DELETE /products/$LAPTOP
-```
-
-- After the price change, the cart still totals 1999.80. The laptop shows `unitPrice` 999.90 and `currentPrice` 1200.00.
-- Nine more laptops would make 11 with 10 in stock: 409 `INSUFFICIENT_STOCK`.
-- The bulk request fails for the same reason, and the headset it listed first is not added.
-- The laptop cannot be deleted while it is in a cart (409 `PRODUCT_IN_USE`), and can be once the cart is gone (204).
+- OpenAPI document: http://localhost:8080/v3/api-docs
+- PostgreSQL: `localhost:5433`, database, user and password `ecommerce`
+- Logs: `docker compose logs app`
+- Settings: copy `.env.example` to `.env` before the first start
+- Outside Docker, with JDK 21: `docker compose up --detach --wait postgres`, then `./mvnw spring-boot:run`
 
 ## Tests
+
+On Windows, write `mvnw` instead of `./mvnw`.
 
 ```bash
 ./mvnw test            # unit and controller tests, JDK 21 only
