@@ -14,7 +14,6 @@ import jakarta.persistence.Table;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Objects;
 import java.util.UUID;
 
 @Entity
@@ -35,10 +34,11 @@ public class Category {
     @JoinColumn(name = "parent_id")
     private Category parent;
 
+    /** Inverse side, read-only: a move only sets {@link #parent}, so that siblings are not loaded. */
     @OneToMany(mappedBy = "parent")
     private List<Category> children = new ArrayList<>();
 
-    /** Inverse side: associations are changed through {@link Product}. */
+    /** Inverse side, read-only: associations are changed through {@link Product}. */
     @ManyToMany(mappedBy = "categories")
     private List<Product> products = new ArrayList<>();
 
@@ -48,7 +48,7 @@ public class Category {
     public Category(String name, String description, Category parent) {
         this.name = name;
         this.description = description;
-        moveTo(parent);
+        this.parent = parent;
     }
 
     public void rename(String name, String description) {
@@ -58,16 +58,7 @@ public class Category {
 
     /** Callers must first check that {@code newParent} is not below this category. */
     public void moveTo(Category newParent) {
-        if (Objects.equals(parent, newParent)) {
-            return;
-        }
-        if (parent != null) {
-            parent.getMutableChildren().remove(this);
-        }
         parent = newParent;
-        if (newParent != null) {
-            newParent.getMutableChildren().add(this);
-        }
     }
 
     public UUID getId() {
@@ -92,11 +83,6 @@ public class Category {
 
     public List<Product> getProducts() {
         return Collections.unmodifiableList(products);
-    }
-
-    /** Goes through a method because the parent may be a lazy proxy, whose fields are never set. */
-    protected List<Category> getMutableChildren() {
-        return children;
     }
 
     @Override

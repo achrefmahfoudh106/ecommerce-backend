@@ -11,6 +11,7 @@ import com.ecommerce.backend.dto.PageQuery;
 import com.ecommerce.backend.dto.PageResponse;
 import com.ecommerce.backend.dto.ProductRequest;
 import com.ecommerce.backend.dto.ProductResponse;
+import com.ecommerce.backend.entity.Category;
 import com.ecommerce.backend.entity.Product;
 import com.ecommerce.backend.exception.ConflictException;
 import com.ecommerce.backend.repository.CategoryRepository;
@@ -71,6 +72,9 @@ class CatalogIT {
                 .extracting(CategoryHierarchyResponse::name).containsExactly("Books", "Games");
         assertThat(categoryService.listChildren(books, FIRST_PAGE).content())
                 .extracting(CategoryResponse::name).containsExactly("Comics", "Novels");
+        List<String> childrenOfEntity = transaction.execute(status -> categoryRepository.findById(books)
+                .orElseThrow().getChildren().stream().map(Category::getName).toList());
+        assertThat(childrenOfEntity).containsExactlyInAnyOrder("Comics", "Novels");
     }
 
     @Test
@@ -203,6 +207,17 @@ class CatalogIT {
 
         // Lock hierarchy, load category, load parent, check cycle, update.
         assertThat(countQueries(() -> moveCategory(books, "Printed books", root))).isEqualTo(5);
+    }
+
+    @Test
+    void movingCategoryDoesNotLoadItsSiblings() {
+        UUID oldParent = createCategory("Old parent", null);
+        UUID newParent = createCategory("New parent", null);
+        UUID moved = createCategory("Moved", oldParent);
+        createCategory("Sibling", oldParent);
+
+        // Lock hierarchy, load category, load new parent, check cycle, update.
+        assertThat(countQueries(() -> moveCategory(moved, "Moved", newParent))).isEqualTo(5);
     }
 
     @Test

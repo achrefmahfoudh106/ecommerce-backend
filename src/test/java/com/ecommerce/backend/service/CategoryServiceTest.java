@@ -66,7 +66,6 @@ class CategoryServiceTest {
         CategoryResponse response = categoryService.create(new CategoryRequest("Novels", null, parent.getId()));
 
         assertThat(response.parentId()).isEqualTo(parent.getId());
-        assertThat(parent.getChildren()).extracting(Category::getName).containsExactly("Novels");
     }
 
     @Test
@@ -109,7 +108,6 @@ class CategoryServiceTest {
 
         assertThat(response)
                 .isEqualTo(new CategoryResponse(category.getId(), "Printed books", "Paper only", parent.getId()));
-        assertThat(parent.getChildren()).containsExactly(category);
     }
 
     @Test
@@ -119,7 +117,7 @@ class CategoryServiceTest {
     }
 
     @Test
-    void movesCategoryToAnotherParentAndUpdatesBothSides() {
+    void movesCategoryToAnotherParent() {
         Category oldParent = category("Media", null);
         Category newParent = existing(category("Culture", null));
         Category category = existing(category("Books", oldParent));
@@ -128,8 +126,6 @@ class CategoryServiceTest {
                 category.getId(), new CategoryRequest("Books", null, newParent.getId()));
 
         assertThat(response.parentId()).isEqualTo(newParent.getId());
-        assertThat(oldParent.getChildren()).isEmpty();
-        assertThat(newParent.getChildren()).containsExactly(category);
     }
 
     @Test
@@ -141,7 +137,6 @@ class CategoryServiceTest {
                 category.getId(), new CategoryRequest("Books", null, null));
 
         assertThat(response.parentId()).isNull();
-        assertThat(parent.getChildren()).isEmpty();
     }
 
     @Test

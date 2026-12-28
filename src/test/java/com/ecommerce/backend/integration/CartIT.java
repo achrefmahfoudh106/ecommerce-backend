@@ -138,8 +138,12 @@ class CartIT {
         for (int i = 0; i < 20; i++) {
             lines.add(line(createProduct("Product " + i, "1.00", 10), 1));
         }
-        cartService.addItems(cartId, lines);
         Statistics statistics = entityManagerFactory.unwrap(SessionFactory.class).getStatistics();
+
+        statistics.clear();
+        cartService.addItems(cartId, lines);
+        // Lock cart, lock products, load items, insert all items in one batch, update cart.
+        assertThat(statistics.getPrepareStatementCount()).isEqualTo(5);
 
         statistics.clear();
         cartService.get(cartId);
