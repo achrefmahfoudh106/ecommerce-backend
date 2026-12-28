@@ -10,6 +10,7 @@ public record CategoryHierarchyResponse(
         String description,
         List<CategoryHierarchyResponse> children,
 
-        @Schema(description = "True when deeper levels were left out: request the hierarchy of this category to get them")
+        @Schema(description =
+                "True when deeper levels were left out. Request the hierarchy of this category to get them.")
         boolean truncated) {
 }

@@ -83,12 +83,24 @@ class CategoryControllerTest {
         verifyNoInteractions(categoryService);
     }
 
-    @Test
-    void createRejectsNullCharacterThatPostgresCannotStore() throws Exception {
+    @ParameterizedTest
+    @ValueSource(strings = {"Bo\\u0000oks", "Books \\ud83d"})
+    void createRejectsCharactersThatPostgresCannotStore(String name) throws Exception {
         mockMvc.perform(post("/api/categories").contentType(APPLICATION_JSON)
-                        .content("{\"name\": \"Bo\\u0000oks\"}"))
+                        .content("{\"name\": \"%s\"}".formatted(name)))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.violations[0].message").value("must not contain null characters"));
+                .andExpect(jsonPath("$.violations[0].message").value("must not contain null or invalid characters"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "\\t\\n", "\\u00a0", "\\u2003", "\\u200b"})
+    void createRejectsInvisibleNames(String name) throws Exception {
+        mockMvc.perform(post("/api/categories").contentType(APPLICATION_JSON)
+                        .content("{\"name\": \"%s\"}".formatted(name)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.violations.length()").value(1))
+                .andExpect(jsonPath("$.violations[0].message").value("must not be blank"));
+        verifyNoInteractions(categoryService);
     }
 
     @Test

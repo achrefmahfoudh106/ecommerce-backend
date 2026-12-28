@@ -93,7 +93,9 @@ class ProductControllerTest {
 
     @ParameterizedTest
     @ValueSource(strings = {
-        "", "{", "[]", "{\"name\": \"Laptop\", \"price\": 10, \"stockQuantity\": 1} trailing", "{\"name\": \"Laptop\", \"price\": \"abc\", \"stockQuantity\": 1}",
+        "", "{", "[]",
+        "{\"name\": \"Laptop\", \"price\": 10, \"stockQuantity\": 1} trailing",
+        "{\"name\": \"Laptop\", \"price\": \"abc\", \"stockQuantity\": 1}",
         "{\"name\": \"Laptop\", \"price\": 10, \"stockQuantity\": 1.9}",
         "{\"name\": \"Laptop\", \"price\": 10, \"stockQuantity\": 99999999999}"
     })
