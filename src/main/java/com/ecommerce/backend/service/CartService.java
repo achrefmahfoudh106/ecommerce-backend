@@ -85,6 +85,11 @@ public class CartService {
         cart.removeItem(findItem(cart, productId));
     }
 
+    @Transactional
+    public void delete(UUID cartId) {
+        cartRepository.delete(findCartForUpdate(cartId));
+    }
+
     private static Map<UUID, Long> sumQuantitiesByProduct(List<CartItemRequest> requests) {
         Map<UUID, Long> quantities = new LinkedHashMap<>();
         for (CartItemRequest request : requests) {

@@ -9,6 +9,7 @@ import com.ecommerce.backend.dto.ProductResponse;
 import com.ecommerce.backend.service.CategoryService;
 import com.ecommerce.backend.service.ProductService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -42,6 +43,7 @@ public class CategoryController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Create a category, optionally under a parent")
+    @ApiResponse(responseCode = "404", description = "The parent category does not exist")
     public ResponseEntity<CategoryResponse> create(@Valid @RequestBody CategoryRequest request) {
         CategoryResponse category = categoryService.create(request);
         return ResponseEntity.created(Locations.ofCreated(category.id())).body(category);
@@ -79,8 +81,10 @@ public class CategoryController {
     }
 
     @PutMapping("/{id}")
+    @ResponseStatus(HttpStatus.OK)
     @Operation(summary = "Replace a category",
             description = "Omitting parentId moves the category to the top level.")
+    @ApiResponse(responseCode = "409", description = "The new parent is the category itself or one of its descendants")
     public CategoryResponse update(@PathVariable UUID id, @Valid @RequestBody CategoryRequest request) {
         return categoryService.update(id, request);
     }
@@ -88,6 +92,7 @@ public class CategoryController {
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Delete a category without subcategories or products")
+    @ApiResponse(responseCode = "409", description = "The category still has subcategories or products")
     public void delete(@PathVariable UUID id) {
         categoryService.delete(id);
     }
@@ -102,6 +107,7 @@ public class CategoryController {
     @PutMapping("/{categoryId}/products/{productId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Associate a product with a category")
+    @ApiResponse(responseCode = "409", description = "The product already belongs to the category")
     public void addProduct(@PathVariable UUID categoryId, @PathVariable UUID productId) {
         productService.addToCategory(categoryId, productId);
     }

@@ -6,6 +6,7 @@ import com.ecommerce.backend.dto.CartResponse;
 import com.ecommerce.backend.dto.UpdateQuantityRequest;
 import com.ecommerce.backend.service.CartService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.UUID;
@@ -46,22 +47,35 @@ public class CartController {
         return cartService.get(cartId);
     }
 
+    @DeleteMapping("/{cartId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Delete a cart and its items")
+    public void delete(@PathVariable UUID cartId) {
+        cartService.delete(cartId);
+    }
+
     @PostMapping("/{cartId}/items")
+    @ResponseStatus(HttpStatus.OK)
     @Operation(summary = "Add a product to a cart",
             description = "Increases the quantity when the product is already in the cart.")
+    @ApiResponse(responseCode = "409", description = "Insufficient stock")
     public CartResponse addItem(@PathVariable UUID cartId, @Valid @RequestBody CartItemRequest request) {
         return cartService.addItem(cartId, request);
     }
 
     @PostMapping("/{cartId}/items/bulk")
+    @ResponseStatus(HttpStatus.OK)
     @Operation(summary = "Add several products to a cart",
             description = "All items are added or none. Lines for the same product are summed.")
+    @ApiResponse(responseCode = "409", description = "Insufficient stock for at least one product, nothing was added")
     public CartResponse addItems(@PathVariable UUID cartId, @Valid @RequestBody BulkCartItemsRequest request) {
         return cartService.addItems(cartId, request.items());
     }
 
     @PutMapping("/{cartId}/items/{productId}")
+    @ResponseStatus(HttpStatus.OK)
     @Operation(summary = "Set the quantity of a product already in the cart")
+    @ApiResponse(responseCode = "409", description = "Insufficient stock")
     public CartResponse updateQuantity(@PathVariable UUID cartId, @PathVariable UUID productId,
             @Valid @RequestBody UpdateQuantityRequest request) {
         return cartService.updateQuantity(cartId, productId, request.quantity());

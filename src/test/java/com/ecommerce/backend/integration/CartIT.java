@@ -1,6 +1,7 @@
 package com.ecommerce.backend.integration;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.ecommerce.backend.dto.CartItemRequest;
@@ -111,6 +112,23 @@ class CartIT {
         cartService.removeItem(cartId, productId);
         productService.delete(productId);
         assertThatThrownBy(() -> productService.get(productId)).isInstanceOf(ResourceNotFoundException.class);
+    }
+
+    @Test
+    void deletingCartReleasesItsProductsAndKeepsOtherCarts() {
+        UUID abandonedCart = cartService.create().id();
+        UUID activeCart = cartService.create().id();
+        UUID laptop = createProduct("Laptop", "10.00", 5);
+        UUID mouse = createProduct("Mouse", "10.00", 5);
+        cartService.addItems(abandonedCart, List.of(line(laptop, 1), line(mouse, 1)));
+        cartService.addItem(activeCart, line(mouse, 1));
+
+        cartService.delete(abandonedCart);
+
+        assertThatThrownBy(() -> cartService.get(abandonedCart)).isInstanceOf(ResourceNotFoundException.class);
+        assertThat(cartService.get(activeCart).items()).hasSize(1);
+        assertThatCode(() -> productService.delete(laptop)).doesNotThrowAnyException();
+        assertThatThrownBy(() -> productService.delete(mouse)).isInstanceOf(ConflictException.class);
     }
 
     @Test

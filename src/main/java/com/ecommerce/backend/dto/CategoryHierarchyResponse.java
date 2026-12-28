@@ -6,8 +6,8 @@ import java.util.UUID;
 
 public record CategoryHierarchyResponse(
         UUID id,
-        String name,
-        String description,
+        @Schema(example = "Books") String name,
+        @Schema(example = "Printed and digital books") String description,
         List<CategoryHierarchyResponse> children,
 
         @Schema(description =

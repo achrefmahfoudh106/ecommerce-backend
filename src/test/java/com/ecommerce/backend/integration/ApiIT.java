@@ -1,16 +1,17 @@
 package com.ecommerce.backend.integration;
 
-import static org.hamcrest.Matchers.containsString;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
+import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MockMvc;
@@ -74,10 +75,19 @@ class ApiIT {
     }
 
     @Test
-    void openApiDocumentDescribesTheApi() throws Exception {
-        mockMvc.perform(get("/v3/api-docs"))
+    void openApiDocumentDescribesSuccessAndErrorsOfEveryOperation() throws Exception {
+        String document = mockMvc.perform(get("/v3/api-docs"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("/api/carts/{cartId}/items/bulk")));
+                .andReturn().getResponse().getContentAsString();
+
+        List<Map<String, Object>> responsesByOperation = JsonPath.read(document, "$.paths.*.*.responses");
+        assertThat(responsesByOperation).isNotEmpty()
+                .allSatisfy(responses -> assertThat(responses.keySet()).anyMatch(status -> status.startsWith("2")));
+        assertThat(JsonPath.<Map<String, Object>>read(
+                document, "$.paths['/api/carts/{cartId}/items/bulk'].post.responses"))
+                .containsOnlyKeys("200", "400", "404", "409");
+        assertThat(JsonPath.<List<String>>read(document, "$.paths.*.*.responses.409.content.*.schema.$ref"))
+                .isNotEmpty().containsOnly("#/components/schemas/ErrorResponse");
     }
 
     private String create(String path, String body) throws Exception {

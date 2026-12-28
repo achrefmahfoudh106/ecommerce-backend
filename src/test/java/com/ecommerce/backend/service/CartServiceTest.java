@@ -8,6 +8,7 @@ import static org.assertj.core.api.InstanceOfAssertFactories.type;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.ecommerce.backend.TestEntities;
@@ -178,6 +179,8 @@ class CartServiceTest {
                 .isInstanceOf(ResourceNotFoundException.class);
         assertThatThrownBy(() -> cartService.removeItem(missingId, laptop.getId()))
                 .isInstanceOf(ResourceNotFoundException.class);
+        assertThatThrownBy(() -> cartService.delete(missingId))
+                .isInstanceOf(ResourceNotFoundException.class);
     }
 
     @Test
@@ -262,6 +265,13 @@ class CartServiceTest {
         cartService.removeItem(cartId, laptop.getId());
 
         assertThat(cart.getItems()).extracting(CartItem::getProduct).containsExactly(mouse);
+    }
+
+    @Test
+    void deletesCart() {
+        cartService.delete(cartId);
+
+        verify(cartRepository).delete(cart);
     }
 
     private static CartItemRequest item(Product product, int quantity) {

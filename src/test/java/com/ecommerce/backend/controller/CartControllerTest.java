@@ -161,6 +161,13 @@ class CartControllerTest {
         verify(cartService).removeItem(CART_ID, PRODUCT_ID);
     }
 
+    @Test
+    void deleteReturns204() throws Exception {
+        mockMvc.perform(delete("/api/carts/{id}", CART_ID)).andExpect(status().isNoContent());
+
+        verify(cartService).delete(CART_ID);
+    }
+
     private void assertBulkRejected(String body, String field) throws Exception {
         mockMvc.perform(post("/api/carts/{id}/items/bulk", CART_ID).contentType(APPLICATION_JSON).content(body))
                 .andExpect(status().isBadRequest())

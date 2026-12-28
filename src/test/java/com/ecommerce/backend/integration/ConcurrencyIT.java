@@ -180,6 +180,17 @@ class ConcurrencyIT {
     }
 
     @Test
+    void additionFailsCleanlyWhenCartIsDeletedMeanwhile() {
+        UUID cartId = cartService.create().id();
+        UUID productId = createProduct(5);
+
+        Future<?> addition = runBlockedBy(
+                () -> cartService.delete(cartId), () -> addToCart(cartId, productId, 1));
+
+        assertThatThrownBy(() -> await(addition)).isInstanceOf(ResourceNotFoundException.class);
+    }
+
+    @Test
     void waitingForLockIsBounded() {
         UUID cartId = cartService.create().id();
         UUID productId = createProduct(5);

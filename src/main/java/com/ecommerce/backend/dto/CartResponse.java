@@ -1,5 +1,6 @@
 package com.ecommerce.backend.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
@@ -10,5 +11,5 @@ public record CartResponse(
         Instant createdAt,
         Instant updatedAt,
         List<CartItemResponse> items,
-        BigDecimal total) {
+        @Schema(example = "1999.80") BigDecimal total) {
 }
