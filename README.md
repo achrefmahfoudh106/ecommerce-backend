@@ -1,5 +1,7 @@
 # E-commerce backend
 
+[![Build](https://github.com/achrefmahfoudh106/ecommerce-backend/actions/workflows/build.yml/badge.svg)](https://github.com/achrefmahfoudh106/ecommerce-backend/actions/workflows/build.yml)
+
 The server side of an online shop. It stores categories, products and shopping carts, and enforces rules such as "a cart
 cannot hold more than the stock". You try it from a web page called Swagger, where every action has a form and a button.
 No programming knowledge is needed.
@@ -136,7 +138,7 @@ On Windows, write `mvnw` instead of `./mvnw`.
 ```
 
 The integration tests (`*IT`) cover the migration, constraints, rollback, query counts, concurrent requests and complete
-HTTP workflows.
+HTTP workflows. GitHub Actions runs them all on every push to `main` and every pull request.
 
 ## Design
 
