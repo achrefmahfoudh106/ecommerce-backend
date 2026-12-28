@@ -4,9 +4,9 @@ spring:
   config:
     import: "optional:file:.env[.properties]"
   datasource:
-    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:ecommerce}
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5433}/${DB_NAME:ecommerce}
     username: ${DB_USERNAME:ecommerce}
-    password: ${DB_PASSWORD}
+    password: ${DB_PASSWORD:ecommerce}
     hikari:
       # A blocked request fails with a 409 instead of holding its connection indefinitely.
       connection-init-sql: SET lock_timeout = '5s'
