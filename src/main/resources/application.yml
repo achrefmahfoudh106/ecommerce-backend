@@ -27,6 +27,11 @@ spring:
 
 springdoc:
   default-produces-media-type: application/json
+  swagger-ui:
+    use-root-path: true
+    try-it-out-enabled: true
+    operations-sorter: alpha
+    default-models-expand-depth: -1
 
 server:
   port: ${SERVER_PORT:8080}

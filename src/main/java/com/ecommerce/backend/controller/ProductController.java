@@ -63,7 +63,7 @@ public class ProductController {
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Delete a product that is not in any cart")
-    @ApiResponse(responseCode = "409", description = "The product is in a cart")
+    @ApiResponse(responseCode = "409", description = "PRODUCT_IN_USE: the product is in a cart")
     public void delete(@PathVariable UUID id) {
         productService.delete(id);
     }

@@ -84,7 +84,8 @@ public class CategoryController {
     @ResponseStatus(HttpStatus.OK)
     @Operation(summary = "Replace a category",
             description = "Omitting parentId moves the category to the top level.")
-    @ApiResponse(responseCode = "409", description = "The new parent is the category itself or one of its descendants")
+    @ApiResponse(responseCode = "409",
+            description = "CATEGORY_CYCLE: the new parent is the category itself or one of its descendants")
     public CategoryResponse update(@PathVariable UUID id, @Valid @RequestBody CategoryRequest request) {
         return categoryService.update(id, request);
     }
@@ -92,7 +93,8 @@ public class CategoryController {
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Delete a category without subcategories or products")
-    @ApiResponse(responseCode = "409", description = "The category still has subcategories or products")
+    @ApiResponse(responseCode = "409",
+            description = "CATEGORY_NOT_EMPTY: the category still has subcategories or products")
     public void delete(@PathVariable UUID id) {
         categoryService.delete(id);
     }
@@ -107,7 +109,8 @@ public class CategoryController {
     @PutMapping("/{categoryId}/products/{productId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Associate a product with a category")
-    @ApiResponse(responseCode = "409", description = "The product already belongs to the category")
+    @ApiResponse(responseCode = "409",
+            description = "DUPLICATE_ASSOCIATION: the product already belongs to the category")
     public void addProduct(@PathVariable UUID categoryId, @PathVariable UUID productId) {
         productService.addToCategory(categoryId, productId);
     }

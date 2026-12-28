@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
@@ -72,6 +73,11 @@ class ApiIT {
                 .andExpect(jsonPath("$.code").value("PRODUCT_IN_USE"));
         mockMvc.perform(delete(cart + "/items/" + laptop)).andExpect(status().isNoContent());
         mockMvc.perform(delete("/api/products/{id}", laptop)).andExpect(status().isNoContent());
+    }
+
+    @Test
+    void homePageOpensSwagger() throws Exception {
+        mockMvc.perform(get("/")).andExpect(redirectedUrl("/swagger-ui.html"));
     }
 
     @Test

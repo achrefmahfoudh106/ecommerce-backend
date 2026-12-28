@@ -58,7 +58,7 @@ public class CartController {
     @ResponseStatus(HttpStatus.OK)
     @Operation(summary = "Add a product to a cart",
             description = "Increases the quantity when the product is already in the cart.")
-    @ApiResponse(responseCode = "409", description = "Insufficient stock")
+    @ApiResponse(responseCode = "409", description = "INSUFFICIENT_STOCK: the total quantity exceeds the stock")
     public CartResponse addItem(@PathVariable UUID cartId, @Valid @RequestBody CartItemRequest request) {
         return cartService.addItem(cartId, request);
     }
@@ -67,7 +67,8 @@ public class CartController {
     @ResponseStatus(HttpStatus.OK)
     @Operation(summary = "Add several products to a cart",
             description = "All items are added or none. Lines for the same product are summed.")
-    @ApiResponse(responseCode = "409", description = "Insufficient stock for at least one product, nothing was added")
+    @ApiResponse(responseCode = "409",
+            description = "INSUFFICIENT_STOCK: at least one product is short, nothing was added")
     public CartResponse addItems(@PathVariable UUID cartId, @Valid @RequestBody BulkCartItemsRequest request) {
         return cartService.addItems(cartId, request.items());
     }
@@ -75,7 +76,7 @@ public class CartController {
     @PutMapping("/{cartId}/items/{productId}")
     @ResponseStatus(HttpStatus.OK)
     @Operation(summary = "Set the quantity of a product already in the cart")
-    @ApiResponse(responseCode = "409", description = "Insufficient stock")
+    @ApiResponse(responseCode = "409", description = "INSUFFICIENT_STOCK: the total quantity exceeds the stock")
     public CartResponse updateQuantity(@PathVariable UUID cartId, @PathVariable UUID productId,
             @Valid @RequestBody UpdateQuantityRequest request) {
         return cartService.updateQuantity(cartId, productId, request.quantity());
