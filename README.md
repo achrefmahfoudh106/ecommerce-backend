@@ -145,12 +145,45 @@ HTTP workflows. GitHub Actions runs them all on every push to `main` and every p
 Controllers handle HTTP, services hold the transactions and return DTOs, repositories access the data. Entities protect
 their own invariants, such as a positive price.
 
+```mermaid
+erDiagram
+    categories {
+        uuid id PK
+        varchar name
+        varchar description "optional"
+        uuid parent_id FK "empty at the top level"
+    }
+    products {
+        uuid id PK
+        varchar name
+        numeric price "above 0"
+        integer stock_quantity "0 or more"
+    }
+    product_categories {
+        uuid product_id PK, FK
+        uuid category_id PK, FK
+    }
+    carts {
+        uuid id PK
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    cart_items {
+        uuid id PK
+        uuid cart_id FK
+        uuid product_id FK "once per cart"
+        integer quantity "above 0"
+        numeric unit_price "price when added"
+    }
+
+    categories |o--o{ categories : "parent of"
+    categories ||--o{ product_categories : contains
+    products ||--o{ product_categories : "belongs to"
+    carts ||--o{ cart_items : contains
+    products ||--o{ cart_items : "added as"
 ```
-categories 1 ── * categories       parent_id
-categories * ── * products         product_categories
-carts      1 ── * cart_items       deleted with the cart
-products   1 ── * cart_items       a product in a cart cannot be deleted
-```
+
+Deleting a cart deletes its items. A product in a cart cannot be deleted.
 
 Flyway creates the schema from `src/main/resources/db/migration` and Hibernate only validates it.
 
